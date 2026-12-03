@@ -64,7 +64,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-actio
   <div class="sub">Atandan sevgiylə 💜</div>
 </div>
 <div class="bottom">
-  <button id="go">🌸 Aç</button>
+  <button id="go">🎀 Aç</button>
   <div class="hint" id="hint">Kəpənəklərə və çiçəklərə toxun 🦋</div>
 </div>
 <button id="sound" aria-label="Musiqi">
@@ -84,7 +84,7 @@ const TAU=Math.PI*2,rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.min(b,M
 const easeOut=t=>1-Math.pow(1-t,3),easeBack=t=>{const c=1.70158;t-=1;return 1+(c+1)*t*t*t+c*t*t;};
 function mulberry(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
 const cv=$('#c'),ctx=cv.getContext('2d');
-let W=0,H=0,DPR=1,S=300,BX=0,BY=0,BFS=48,BG=null,WRAPB=null,WRAPF=null,WING=[],BOK=[];
+let W=0,H=0,DPR=1,S=300,BX=0,BY=0,BFS=48,BG=null,WRAPB=null,WRAPF=null,BOW=null,TAG=null,WING=[],BOK=[];
 function mk(w,h){const c=document.createElement('canvas');c.width=Math.max(1,Math.ceil(w*DPR));c.height=Math.max(1,Math.ceil(h*DPR));const x=c.getContext('2d');x.scale(DPR,DPR);return[c,x];}
 function sprite(w,h,ax,ay,fn){const[c,x]=mk(w,h);x.translate(ax,ay);fn(x);return{c,w,h,ax,ay};}
 function blit(sp,c=ctx){c.drawImage(sp.c,-sp.ax,-sp.ay,sp.w,sp.h);}
@@ -185,6 +185,14 @@ const ITEMS=[
   {k:'spike',c:'purple',x:-.27,y:-.40,s:.30,tilt:-.33},
   {k:'spike',c:'purple',x:.29,y:-.38,s:.28,tilt:.36},
   {k:'spike',c:'purple',x:.03,y:-.50,s:.30,tilt:.04},
+  {k:'spike',c:'pink',x:.15,y:-.53,s:.25,tilt:.17},
+  {k:'spike',c:'purple',x:-.13,y:-.55,s:.24,tilt:-.15},
+  {k:'bloom',c:'white',x:-.02,y:-.63,s:.07},
+  {k:'daisy',c:'white',x:.31,y:-.57,s:.066},
+  {k:'daisy',c:'pink',x:-.31,y:-.58,s:.063},
+  {k:'bloom',c:'purple',x:-.41,y:-.44,s:.076},
+  {k:'bloom',c:'pink',x:.41,y:-.44,s:.08},
+  {k:'daisy',c:'purple',x:.46,y:-.30,s:.06},
   {k:'bloom',c:'pink',x:-.15,y:-.47,s:.125,peony:1},
   {k:'bloom',c:'white',x:.17,y:-.45,s:.105},
   {k:'daisy',c:'white',x:-.37,y:-.33,s:.085},
@@ -200,7 +208,8 @@ const FILL={sprig:1,leaf:1,gyp:1};
 const FLW=ITEMS.map((it,i)=>Object.assign({i,tilt:0,bx:it.x*.14,by:.15,p1:rnd(0,TAU),p2:rnd(0,TAU),flex:FILL[it.k]?.6:1,
   sx:0,sv:0,bt:9,g:0,sc:0,popped:false,occ:null,hx:0,hy:0,rot:0,lx:null,ly:null},it));
 FLW.sort((a,b)=>{const ka=(FILL[a.k]?-9:0)+a.y-(a.k==='spike'?.3:0)-(a.k==='tulip'?.1:0),kb=(FILL[b.k]?-9:0)+b.y-(b.k==='spike'?.3:0)-(b.k==='tulip'?.1:0);return ka-kb;});
-let di=0;FLW.forEach(f=>{f.delay=FILL[f.k]?.1+Math.random()*.4:.5+(di++)*.17;});
+/* build timeline (seconds after "Aç"): wrap rises 0–1s, back paper fans open .45–1.35, bow ties ~1.2, then flowers */
+let di=0;FLW.forEach(f=>{f.delay=FILL[f.k]?1.2+Math.random()*.5:1.45+(di++)*.12;});
 const FLOWERS=FLW.filter(f=>!FILL[f.k]);
 
 function buildItem(f){const u=S,p=PAL[f.c]||PAL.white;
@@ -247,8 +256,10 @@ function drawFrontWrap(x,u){
   x.lineCap='round';x.strokeStyle=c2;x.lineWidth=U(.044);x.beginPath();x.moveTo(U(-.245),U(.155));x.quadraticCurveTo(0,U(.2),U(.25),U(.15));x.stroke();
   x.strokeStyle=c1;x.lineWidth=U(.032);x.beginPath();x.moveTo(U(-.245),U(.15));x.quadraticCurveTo(0,U(.193),U(.25),U(.145));x.stroke();
   x.strokeStyle=c3;x.lineWidth=U(.008);x.beginPath();x.moveTo(U(-.23),U(.14));x.quadraticCurveTo(0,U(.18),U(.235),U(.136));x.stroke();
-  // bow
-  x.save();x.translate(0,U(.168));
+}
+/* bow: its own sprite so it can float in before the bouquet builds around it (origin = knot) */
+function drawBow(x,u){
+  const U=v=>v*u,c1='#d4bef5',c2='#a888dc',c3='#f0e7fd';x.save();
   for(const sd of[-1,1]){const tg=x.createLinearGradient(0,0,0,U(.22));tg.addColorStop(0,c1);tg.addColorStop(1,c2);x.fillStyle=tg;
     x.beginPath();x.moveTo(U(sd*.012),0);x.quadraticCurveTo(U(sd*.05),U(.1),U(sd*.035),U(.215));x.lineTo(U(sd*.058),U(.192));x.lineTo(U(sd*.082),U(.222));
     x.quadraticCurveTo(U(sd*.085),U(.1),U(sd*.03),U(-.005));x.closePath();x.fill();x.strokeStyle='rgba(110,70,165,.3)';x.lineWidth=U(.003);x.stroke();}
@@ -261,6 +272,22 @@ function drawFrontWrap(x,u){
   x.fillStyle=kg;x.beginPath();x.ellipse(0,0,U(.032),U(.036),0,0,TAU);x.fill();x.strokeStyle='rgba(110,70,165,.35)';x.lineWidth=U(.004);x.stroke();
   x.restore();
 }
+/* name tag hanging from the bow (origin = string hole) */
+const TAG_TEXT='Leylama';
+function drawTag(x,u){
+  const U=v=>v*u,L=U(.33),T=U(-.055),B=U(.068),r=U(.018);
+  x.save();x.shadowColor='rgba(70,20,60,.3)';x.shadowBlur=U(.025);x.shadowOffsetY=U(.01);
+  x.fillStyle='#fffaf4';x.beginPath();x.moveTo(U(.045),T);x.lineTo(L-r,T);x.quadraticCurveTo(L,T,L,T+r);x.lineTo(L,B-r);x.quadraticCurveTo(L,B,L-r,B);
+  x.lineTo(U(.045),B);x.lineTo(U(-.012),U(.006));x.closePath();x.fill();x.restore();
+  x.strokeStyle='#dcc6ea';x.lineWidth=U(.005);x.stroke();
+  x.setLineDash([U(.008),U(.007)]);x.strokeStyle='rgba(180,140,210,.55)';x.lineWidth=U(.003);
+  x.beginPath();x.rect(U(.06),T+U(.013),L-U(.073),B-T-U(.026));x.stroke();x.setLineDash([]);
+  x.fillStyle='#efe5f6';x.strokeStyle='#c7acdc';x.lineWidth=U(.004);x.beginPath();x.arc(U(.025),U(.006),U(.01),0,TAU);x.fill();x.stroke();
+  let fs=U(.074);x.font=`700 ${fs}px Caveat, cursive`;const maxW=L-U(.14);
+  while(x.measureText(TAG_TEXT).width>maxW&&fs>8){fs-=.5;x.font=`700 ${fs}px Caveat, cursive`;}
+  x.fillStyle='#8a3a77';x.textAlign='center';x.textBaseline='middle';x.fillText(TAG_TEXT,U(.165),U(.01));
+  x.fillStyle='#b78ae6';heartPath(x,L-U(.035),U(.004),U(.036));x.fill();
+}
 
 /* ================= butterflies ================= */
 function wingSprite(col){const s=BFS,pad=4;
@@ -271,7 +298,7 @@ function wingSprite(col){const s=BFS,pad=4;
     x.beginPath();x.moveTo(0,-s*.02);x.bezierCurveTo(s*.06,-s*.45,s*.46,-s*.47,s*.53,-s*.26);x.bezierCurveTo(s*.57,-s*.1,s*.32,s*.03,0,s*.04);x.closePath();x.fill();x.stroke();
     x.fillStyle='rgba(255,255,255,.92)';[[.41,-.3,.042],[.31,-.36,.026],[.47,-.17,.022],[.25,.22,.032]].forEach(([a,b,r])=>{x.beginPath();x.arc(a*s,b*s,r*s,0,TAU);x.fill();});
     x.fillStyle=col.e;x.globalAlpha=.5;heartPath(x,s*.22,-s*.2,s*.09);x.fill();x.globalAlpha=1;});}
-const BF=[0,1,2,3].map(i=>({i,x:-200,y:-200,vx:0,vy:0,st:'gone',tm:3.2+i*1.3,fp:rnd(0,TAU),bob:rnd(0,TAU),tilt:0,tx:0,ty:0,landIn:rnd(2,6),fl:null,sh:0,shT:0,open:1}));
+const BF=[0,1,2,3].map(i=>({i,x:-200,y:-200,vx:0,vy:0,st:'gone',tm:4.6+i*1.1,fp:rnd(0,TAU),bob:rnd(0,TAU),tilt:0,tx:0,ty:0,landIn:rnd(2,6),fl:null,sh:0,shT:0,open:1}));
 function newTarget(b){b.tx=rnd(W*.1,W*.9);b.ty=rnd(Math.max(H*.1,BY-.95*S),BY+.2*S);}
 function spawn(b){const left=Math.random()<.5;b.x=left?-BFS:W+BFS;b.y=rnd(H*.14,H*.5);b.vx=(left?1:-1)*S*.35;b.vy=0;b.st='fly';b.landIn=rnd(2,5.5);newTarget(b);}
 function spot(f){const c=Math.cos(f.rot),s=Math.sin(f.rot),k=f.sc;return[f.hx+(f.lx*c-f.ly*s)*k,f.hy+(f.lx*s+f.ly*c)*k];}
@@ -387,6 +414,8 @@ function layout(){
   const u=S;
   WRAPB=sprite(u*1.25,u*.9,u*.625,u*.72,x=>drawBackWrap(x,u));
   WRAPF=sprite(u*1.0,u*1.08,u*.5,u*.35,x=>drawFrontWrap(x,u));
+  BOW=sprite(u*.42,u*.38,u*.21,u*.13,x=>drawBow(x,u));
+  TAG=sprite(u*.42,u*.2,u*.05,u*.09,x=>drawTag(x,u));
   FLW.forEach(buildItem);WING=BFC.map(wingSprite);BOK=bokehSprites();
   BG=sprite(W,H,0,0,x=>{const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#fdf2fb');g.addColorStop(.55,'#f6e8f7');g.addColorStop(1,'#eadcf3');
     x.fillStyle=g;x.fillRect(0,0,W,H);const r=x.createRadialGradient(BX,BY-.35*S,0,BX,BY-.35*S,S*.95);r.addColorStop(0,'rgba(255,255,255,.85)');r.addColorStop(1,'rgba(255,255,255,0)');
@@ -394,12 +423,16 @@ function layout(){
 }
 
 /* ================= main loop ================= */
-let started=false,T0=0,last=0;
+let started=false,T0=0,last=0,tied=false,sparkT=0,TAGP=null;
 function frame(now){requestAnimationFrame(frame);const t=now/1000,dt=Math.min(.05,t-(last||t));last=t;
   ctx.setTransform(DPR,0,0,DPR,0,0);blit(BG);
   BOKEH.forEach(b=>{b.y-=b.vy*dt;if(b.y<-.1){b.y=1.1;b.x=Math.random();}const sp=BOK[b.c],r=b.r*Math.max(W,H);
     ctx.globalAlpha=b.a*(.7+.3*Math.sin(t*.7+b.ph));ctx.drawImage(sp.c,b.x*W+Math.sin(t*.3+b.ph)*12-r,b.y*H-r,r*2,r*2);});ctx.globalAlpha=1;
-  ctx.save();ctx.translate(BX,BY);blit(WRAPB);ctx.restore();
+  const e=started?t-T0:-1;
+  /* back paper fans open from the binding point */
+  const kb=started?clamp((e-.45)/.9,0,1):0;
+  if(kb>0){const q=easeBack(kb);ctx.save();ctx.globalAlpha=clamp(kb*2.5,0,1);ctx.translate(BX,BY+.12*S);
+    ctx.scale(Math.max(.01,q),Math.max(.01,.25+.75*q));ctx.translate(0,-.12*S);blit(WRAPB);ctx.restore();}
   const gust=.022*Math.max(0,Math.sin(t*.21))*Math.sin(t*2.1);
   for(const f of FLW){
     f.g=started?clamp((t-T0-f.delay)/1.1,0,1):0;
@@ -416,7 +449,26 @@ function frame(now){requestAnimationFrame(frame);const t=now/1000,dt=Math.min(.0
   for(const f of FLOWERS)if(f.g>0){const mx=(f.bxp+f.hx)/2+Math.sign(f.x||1)*S*.03,my=(f.byp+f.hy)/2;
     ctx.beginPath();ctx.moveTo(f.bxp,f.byp);ctx.quadraticCurveTo(mx,my,f.hx,f.hy);ctx.stroke();}
   for(const f of FLOWERS)if(f.sc>.01){ctx.save();ctx.translate(f.hx,f.hy);ctx.rotate(f.rot);ctx.scale(f.sc,f.sc);blit(f.sp);ctx.restore();}
-  ctx.save();ctx.translate(BX,BY);blit(WRAPF);ctx.restore();
+  /* front cone rises from below and stretches up from its tip */
+  const kf=started?clamp((e-.05)/.95,0,1):0;
+  if(kf>0){const q=easeBack(kf);ctx.save();ctx.globalAlpha=clamp(kf*2.2,0,1);ctx.translate(BX,BY+(1-easeOut(kf))*.55*S+.66*S);
+    ctx.scale(.8+.2*Math.min(1,q),Math.max(.01,q));ctx.translate(0,-.66*S);blit(WRAPF);ctx.restore();}
+  /* name tag swings in on its string */
+  const knotX=BX,knotY=BY+.168*S;
+  if(e>1.35){const k=e-1.35,ang=.2+Math.exp(-k*2.6)*Math.cos(k*6.5)*1.1+Math.sin(t*1.2)*.035,
+      hx=BX+.11*S,hy=BY+.29*S;TAGP={x:hx,y:hy,a:ang};
+    ctx.save();ctx.globalAlpha=clamp(k*3,0,1);ctx.strokeStyle='#b99ad9';ctx.lineWidth=Math.max(1,S*.004);
+    ctx.beginPath();ctx.moveTo(knotX,knotY);ctx.quadraticCurveTo(knotX+.07*S,knotY+.06*S,hx,hy);ctx.stroke();
+    ctx.translate(hx,hy);ctx.rotate(ang);blit(TAG);ctx.restore();}
+  /* the bow floats before opening, then flies down and ties the bouquet */
+  {let bx=BX,by=BY-.3*S+Math.sin(t*1.6)*S*.03,bs=1.7,br=Math.sin(t*1.1)*.08;
+    if(started){const k=clamp((e-.15)/1.0,0,1),q=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2,y0=BY-.3*S;
+      by=y0+(knotY-y0)*q;bs=1.7-.7*q;br*=1-q;const sq=e-1.15;
+      if(sq>0){bs*=1+Math.exp(-sq*6)*Math.sin(sq*24)*.14;if(!tied){tied=true;burst(knotX,knotY,'spark',12,['#d4bef5','#ffffff','#f6a3c8','#ffd36e']);Piano.ping(81,.12);Piano.ping(84,.1);}}}
+    else{ctx.save();const gl=ctx.createRadialGradient(bx,by,0,bx,by,S*.38);gl.addColorStop(0,'rgba(255,255,255,.8)');gl.addColorStop(1,'rgba(255,255,255,0)');
+      ctx.fillStyle=gl;ctx.fillRect(bx-S*.4,by-S*.4,S*.8,S*.8);ctx.restore();
+      sparkT-=dt;if(sparkT<=0){sparkT=rnd(.25,.5);burst(bx+rnd(-.2,.2)*S,by+rnd(-.12,.12)*S,'spark',1,['#d4bef5','#ffffff','#f6a3c8']);}}
+    ctx.save();ctx.translate(bx,by);ctx.rotate(br);ctx.scale(bs,bs);blit(BOW);ctx.restore();}
   for(const b of BF){updBF(b,dt,t);drawBF(b,t);}
   drawP(dt);
 }
@@ -431,6 +483,9 @@ cv.addEventListener('pointerdown',e=>{
   const px=e.clientX,py=e.clientY;
   let best=null,bd=1e9;for(const b of BF){if(b.st==='gone'||b.st==='flee'||b.st==='shake')continue;const d=Math.hypot(b.x-px,b.y-py);if(d<Math.max(30,BFS*.62)&&d<bd){bd=d;best=b;}}
   if(best){scare(best);return;}
+  if(TAGP){const c=Math.cos(-TAGP.a),s=Math.sin(-TAGP.a),lx=(px-TAGP.x)*c-(py-TAGP.y)*s,ly=(px-TAGP.x)*s+(py-TAGP.y)*c;
+    if(lx>-.02*S&&lx<.35*S&&ly>-.07*S&&ly<.09*S){const cx=TAGP.x+Math.cos(TAGP.a)*.17*S,cy=TAGP.y+Math.sin(TAGP.a)*.17*S;
+      burst(cx,cy,'heart',7,['#f6a3c8','#b78ae6','#df6ea2']);Piano.ping(77,.14);Piano.ping(81,.12);Piano.ping(84,.1);return;}}
   for(let i=FLOWERS.length-1;i>=0;i--){const f=FLOWERS[i];if(f.sc<.5)continue;
     const c=Math.cos(-f.rot),s=Math.sin(-f.rot),lx=(px-f.hx)*c-(py-f.hy)*s,ly=(px-f.hx)*s+(py-f.hy)*c;
     if(Math.hypot(lx-f.hcx,ly-f.hcy)<f.hr*1.1+6){f.sv+=(Math.random()<.5?-1:1)*1.7;f.bt=0;
