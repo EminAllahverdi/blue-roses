@@ -1,0 +1,17 @@
+{
+  "name": "Gülümə — hər gün bir səbəb",
+  "short_name": "Gülümə",
+  "id": "./?jar",
+  "start_url": "./?jar",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f3ebde",
+  "theme_color": "#f3ebde",
+  "lang": "az",
+  "icons": [
+    {"src": "icons/jar-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icons/jar-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icons/jar-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

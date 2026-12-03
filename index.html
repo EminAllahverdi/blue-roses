@@ -5,6 +5,14 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <title>Gülümə 💙</title>
+<script>
+/* ?jar = only the jar of notes, installable to the home screen */
+window.JAR=/[?&]jar(=|&|$)/.test(location.search);
+if(JAR){document.write('<link rel="manifest" href="jar.webmanifest"><link rel="apple-touch-icon" href="icons/jar-180.png">'+
+  '<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">'+
+  '<meta name="apple-mobile-web-app-title" content="Gülümə"><meta name="apple-mobile-web-app-status-bar-style" content="default">');
+  document.title='Gülümə 💌';}
+</script>
 <meta name="theme-color" content="#f3ebde">
 <meta property="og:title" content="Aytac üçün 💙">
 <meta property="og:description" content="Möhürü sındır…">
@@ -208,6 +216,22 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .note-flap::after{content:'💙';font-size:30px}
 .note.open .note-flap{transform:perspective(900px) rotateX(-180deg)}
 .note-actions{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 30px);display:flex;gap:12px;justify-content:center}
+/* jar-only (home screen) mode */
+.jar-links{display:flex;flex-direction:column;align-items:center}
+.jar-links .restart{margin-top:6px;color:inherit;text-decoration:none}
+.jar-only{display:none!important}
+.jar-mode .jar-only{display:inline-flex!important}
+.jar-mode .card-only{display:none!important}
+.a2hs{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 12px);z-index:30;max-width:420px;margin:0 auto;
+  background:rgba(255,250,242,.96);border:1px solid rgba(201,164,92,.45);border-radius:18px;padding:14px 40px 14px 16px;
+  box-shadow:0 14px 30px -12px rgba(60,40,20,.35);font-size:16px;line-height:1.35;text-align:left;
+  transform:translateY(140%);transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.a2hs.show{transform:none}
+.a2hs b{display:block;font-size:17px;margin-bottom:3px}
+.a2hs .btn{margin-top:10px;padding:.55em 1.3em;font-size:16px}
+.a2hs .btn[hidden]{display:none}
+.a2hs .x{position:absolute;top:6px;right:8px;width:30px;height:30px;font-size:22px;opacity:.5}
+.a2hs .ico{display:inline-block;width:17px;height:17px;vertical-align:-2px}
 </style>
 </head>
 <body>
@@ -315,7 +339,17 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
       </svg>
     </button>
     <div class="jar-end">Səni sevirəm, Gülüm.<br>Bu gün də, sabah da, həmişə. 💙</div>
-    <button class="restart" id="restart">↺ əvvəldən bax</button>
+    <div class="jar-links">
+      <button class="restart card-only" id="restart">↺ əvvəldən bax</button>
+      <a class="restart card-only" href="./?jar">📱 bankanı telefonun ana ekranına əlavə et</a>
+      <a class="restart jar-only" href="./">💌 bütün açıqcanı yenidən aç</a>
+    </div>
+  </div>
+  <div class="a2hs" id="a2hs" role="dialog" aria-label="Ana ekrana əlavə et">
+    <b>Bankanı ana ekrana əlavə et 💙</b>
+    <span id="a2hsTxt"></span>
+    <div><button class="btn" id="a2hsBtn" hidden>Əlavə et</button></div>
+    <button class="x" id="a2hsX" aria-label="Bağla">×</button>
   </div>
   <div class="note-wrap" id="noteWrap">
     <div class="note" id="note"><div class="note-text" id="noteText"></div><div class="note-sign" id="noteSign"></div><div class="note-flap"></div></div>
@@ -385,6 +419,34 @@ const NOTES=[
  'On iki ildir səni tanıyıram və hər gün bir az daha çox sevirəm.',
  'Savaşanda belə səni sevirəm. Xüsusilə də sonra barışanda 😄',
  'Sən mənim evim, dostum və ən böyük şansımsan, Gülüm.',
+ 'McDonald’s-dakı o ilk görüşdən bəri ən sevdiyim insan sənsən.',
+ 'Bali gün batımları gözəl idi, amma sən daha gözəl idin.',
+ '29-cu mərtəbədə dediyin “hə” həyatımda eşitdiyim ən gözəl cavabdır.',
+ 'Leyla gülümsəyəndə onun üzündə səni görürəm.',
+ 'Sən mavi qızılgül kimisən — nadir və əvəzolunmaz.',
+ 'Yaxşı ki varsan, Totoş. Çox yaxşı ki varsan.',
+ 'Bu gün yorğunsansa, bil: səninlə hər gün qürur duyuram.',
+ 'Bəzən deməyi unuduram, amma hər gün sənə minnətdaram.',
+ 'Sən güclüsən, ağıllısan və çox gözəlsən. Bunu heç vaxt unutma.',
+ 'Nə olursa olsun, mən həmişə sənin tərəfindəyəm.',
+ 'Səninlə ən adi gün də bayrama çevrilir.',
+ 'Bu gün özünə bir az vaxt ayır. Sən buna layiqsən, Gülüm.',
+ 'Hər gün səni yenidən seçirəm. Bu gün də.',
+ 'Səni sevmək həyatımdakı ən asan və ən gözəl işdir.',
+ 'Gülüşün yoluxucudur — Leyla da, mən də çoxdan yoluxmuşuq.',
+ 'Narahat olma, hər şey yaxşı olacaq. Biz birlikdəyik.',
+ 'Bu qeydi oxuyursansa, bil ki, indi də səni düşünürəm.',
+ 'Səninlə qocalmaq istəyirəm, Gülüm.',
+ 'Mübahisə etsək də, sən həmişə mənim komandamsan.',
+ 'Hər uğurumun arxasında sənin dəstəyin var.',
+ 'Sən olmayanda ev çox səssiz və boş olur.',
+ 'Bu gün də çox gözəlsən. Güzgüyə baxmağa ehtiyac yoxdur, mən bilirəm 😉',
+ 'MƏNİM SÖZÜMƏ QULAQ ASANDA daha da şirin olursan 😄',
+ 'Bir fincan çay, sən və sakit bir axşam — mənə başqa heç nə lazım deyil.',
+ 'Səninlə keçən hər il əvvəlkindən daha gözəldir.',
+ 'Ən çətin günlərdə belə əlimi buraxmadın. Mən də heç vaxt buraxmayacağam.',
+ 'Sənin zövqünə hamı heyran qalır. Mən isə hamıdan çox.',
+ 'Evimizin ən gözəl bəzəyi sənsən.',
 ];
 
 /* ================= scenes ================= */
@@ -410,6 +472,9 @@ const Music={ctx:null,on:false,
     g.cancelScheduledValues(ctx.currentTime);g.setValueAtTime(Math.max(.0001,g.value),ctx.currentTime);g.linearRampToValueAtTime(.55,ctx.currentTime+2.5);
     if(!this.timer){this.step=0;this.next=ctx.currentTime+.8;this.timer=setInterval(()=>this.tick(),50);}
     $('#sound').classList.add('show','on');},
+  /* sound effects only (jar mode): chime + paper, no music box */
+  fx(){if(this.ctx||!this.init())return;const ctx=this.ctx;if(ctx.resume)ctx.resume();this.on=true;
+    this.master.gain.setValueAtTime(.55,ctx.currentTime);$('#sound').classList.add('show','on');},
   toggle(){if(!this.ctx){this.start();return;}const ctx=this.ctx;this.on=!this.on;if(this.on&&ctx.resume)ctx.resume();const g=this.master.gain;
     g.cancelScheduledValues(ctx.currentTime);g.setValueAtTime(Math.max(.0001,g.value),ctx.currentTime);g.linearRampToValueAtTime(this.on?.55:.0001,ctx.currentTime+.6);
     $('#sound').classList.toggle('on',this.on);},
@@ -888,9 +953,17 @@ $('#toJar').addEventListener('click',()=>go('jar'));
   s+=H(70,198,14,'#e0577a')+H(128,214,12,'#3457c9')+H(150,176,10,'#f3a6c3');
   $('#jarNotes').innerHTML=s;})();
 let noteOpen=false,deck=[];
-function pullNote(){if(noteOpen)return;noteOpen=true;const jar=$('#jar');jar.classList.remove('shake');void jar.offsetWidth;jar.classList.add('shake');Music.chime();setTimeout(popNote,380);}
+/* remembers which notes she has already read (on this phone), so nothing repeats until all are seen */
+function nextNote(){let d=null,last=-1;
+  try{d=JSON.parse(localStorage.getItem('gulume.deck'));last=+localStorage.getItem('gulume.last');}catch(e){}
+  if(!Array.isArray(d))d=deck;d=d.filter(i=>Number.isInteger(i)&&i>=0&&i<NOTES.length);
+  if(!d.length){d=shuffle([...NOTES.keys()]);if(d.length>1&&d[d.length-1]===last)[d[0],d[d.length-1]]=[d[d.length-1],d[0]];}
+  const i=d.pop();deck=d;
+  try{localStorage.setItem('gulume.deck',JSON.stringify(d));localStorage.setItem('gulume.last',i);}catch(e){}
+  return NOTES[i];}
+function pullNote(){if(noteOpen)return;noteOpen=true;if(JAR)Music.fx();const jar=$('#jar');jar.classList.remove('shake');void jar.offsetWidth;jar.classList.add('shake');Music.chime();setTimeout(popNote,380);}
 function popNote(){
-  if(!deck.length)deck=shuffle(NOTES.slice());$('#noteText').textContent=deck.pop();$('#noteSign').textContent=SIGNS[signI++%SIGNS.length];
+  $('#noteText').textContent=nextNote();$('#noteSign').textContent=SIGNS[signI++%SIGNS.length];
   const n=$('#note'),r=$('#jar').getBoundingClientRect(),x0=r.left+r.width/2,y0=r.top+r.height*.12,W=innerWidth,Hh=innerHeight,nw=n.offsetWidth,nh=n.offsetHeight;
   $('#noteWrap').classList.add('show');n.classList.remove('open');n.getAnimations().forEach(a=>a.cancel());
   const a=n.animate([{transform:`translate(${x0-nw/2}px,${y0-nh/2}px) scale(.12) rotate(-25deg)`,opacity:0},
@@ -926,6 +999,30 @@ function layoutAll(){fxLayout();bqLayout();skyLayout();}
 let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(layoutAll,150);});
 buildBook();layoutAll();requestAnimationFrame(loop);
 if(document.fonts)document.fonts.ready.then(()=>{bqLayout();skyLayout();});
+
+/* ================= jar-only mode (home screen app) ================= */
+if(JAR){
+  document.body.classList.add('jar-mode');
+  const sc=[...document.querySelectorAll('.scene')];sc.forEach(s=>s.style.transition='none');go('jar');
+  requestAnimationFrame(()=>requestAnimationFrame(()=>sc.forEach(s=>s.style.transition='')));
+  if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+  const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+  let seen=false;try{seen=localStorage.getItem('gulume.a2hs')==='x';}catch(e){}
+  if(!standalone&&!seen){
+    const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);
+    const share='<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="#2f56c8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M5 11v9h14v-9"/></svg>';
+    $('#a2hsTxt').innerHTML=ios
+      ?`Safari-də aşağıdakı ${share} düyməsinə toxun, sonra <b style="display:inline;font-size:inherit">“Add to Home Screen”</b> seç. Banka telefonunda öz ikonu ilə olacaq.`
+      :`Brauzer menyusunu (⋮) aç və <b style="display:inline;font-size:inherit">“Add to Home screen”</b> və ya <b style="display:inline;font-size:inherit">“Install app”</b> seç.`;
+    let deferred=null;
+    addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;
+      $('#a2hsTxt').textContent='Bir toxunuşla bankanı telefonunun ana ekranına əlavə et.';$('#a2hsBtn').hidden=false;});
+    $('#a2hsBtn').addEventListener('click',async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice.catch(()=>{});deferred=null;$('#a2hs').classList.remove('show');});
+    $('#a2hsX').addEventListener('click',()=>{$('#a2hs').classList.remove('show');try{localStorage.setItem('gulume.a2hs','x');}catch(e){}});
+    addEventListener('appinstalled',()=>$('#a2hs').classList.remove('show'));
+    setTimeout(()=>$('#a2hs').classList.add('show'),1200);
+  }
+}
 </script>
 </body>
 </html>
